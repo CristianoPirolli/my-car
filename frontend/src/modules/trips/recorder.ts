@@ -48,9 +48,10 @@ function onVisibility() {
 
 function listen() {
   watch = navigator.geolocation.watchPosition(
-    ({ coords, timestamp }) => {
+    ({ coords }) => {
       if (!state.trip) return;
-      const trip = advance(state.trip, { lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy, at: timestamp });
+      // O horário que vem do GPS não é confiável em todo Safari. O do aparelho é.
+      const trip = advance(state.trip, { lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy, at: Date.now() });
       set({ trip, speed: coords.speed, error: null });
       persist();
     },
