@@ -1,0 +1,10 @@
+# O projeto é o mesmo do Nossas Contas. Veja docs/infraestrutura.md antes de
+# usar "supabase db push": as migrações dos dois repositórios convivem no banco.
+project_id = "my-car"
+
+[db]
+major_version = 17
+
+[functions.car-reminders]
+# A função confere o cabeçalho x-car-key por conta própria.
+verify_jwt = false

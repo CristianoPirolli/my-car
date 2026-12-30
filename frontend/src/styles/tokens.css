@@ -1,0 +1,45 @@
+:root {
+  color-scheme: light dark;
+  --bg: #eef1f5;
+  --surface: #ffffff;
+  --sunken: #e0e5ec;
+  --line: #d3dae3;
+  --text: #141a22;
+  --muted: #525e6d;
+  --brand: #1b4f9c;
+  --on-brand: #ffffff;
+  --brand-soft: #dbe6f6;
+  --warn: #7a4d00;
+  --warn-soft: #fcefd0;
+  --warn-mark: #d99200;
+  --danger: #b3261e;
+  --good: #2f7d4f;
+  /* O painel é escuro nos dois temas, como no carro. */
+  --dash: #171c23;
+  --dash-text: #f1f3f6;
+  --dash-muted: #aab4c0;
+  --drum: #05070a;
+  --radius: 16px;
+  --tap: 44px;
+  --numbers: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1217;
+    --surface: #1a2028;
+    --sunken: #252d37;
+    --line: #333d49;
+    --text: #e9edf2;
+    --muted: #a3afbd;
+    --brand: #8db8f5;
+    --on-brand: #0a2145;
+    --brand-soft: #1f3350;
+    --warn: #f3c566;
+    --warn-soft: #3a2f16;
+    --warn-mark: #e5ab35;
+    --danger: #ff9b92;
+    --good: #74c893;
+    --dash: #1f2630;
+  }
+}
