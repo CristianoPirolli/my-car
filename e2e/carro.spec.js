@@ -154,6 +154,7 @@ test("cuida do carro do cadastro à viagem", async ({ page, context }, info) => 
   await button(page, "12 meses").click();
   await page.locator(".months").evaluate((e) => e.closest("section").scrollIntoView());
   await fits(page);
+  await expect(page.locator(".months button").last()).toHaveAttribute("aria-pressed", "true");
   await shot(page, info, "12b-painel-meses");
   await tab(page, "Histórico");
 

@@ -73,17 +73,17 @@ function Things({ parts, total }: { parts: Slice[]; total: number }) {
 }
 
 function Months({ bars }: { bars: ReturnType<typeof monthBars> }) {
-  const [chosen, setChosen] = useState(bars.length - 1);
-  const index = Math.min(chosen, bars.length - 1);
+  // Guarda o mês, e não a posição, que muda junto com o período.
+  const [chosen, setChosen] = useState<string | null>(null);
   const max = Math.max(...bars.map((b) => b.total));
-  const bar = bars[index]!;
+  const bar = bars.find((b) => b.month === chosen) ?? bars.at(-1)!;
   if (max === 0) return null;
   return (
     <section className="card">
       <h2>Gasto por mês</h2>
       <div className="bars months">
-        {bars.map((b, i) => (
-          <button key={b.month} type="button" aria-pressed={i === index} aria-label={`${monthTitle(b.month)}, ${money(b.total)}`} onClick={() => setChosen(i)}>
+        {bars.map((b) => (
+          <button key={b.month} type="button" aria-pressed={b === bar} aria-label={`${monthTitle(b.month)}, ${money(b.total)}`} onClick={() => setChosen(b.month)}>
             <span className="stack-bar">{GROUPS.map((g) => b.parts[g.id] > 0 && <i key={g.id} className={g.id} style={{ height: `${(b.parts[g.id] / max) * 120}px` }} />)}</span>
             <span className="small">{monthName(b.month).slice(0, 3)}</span>
           </button>
