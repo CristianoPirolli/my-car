@@ -1,4 +1,4 @@
-import { addMonths, type Month, monthOf } from "@/shared/month";
+import { type Month, monthOf } from "@/shared/month";
 import type { CarEvent } from "./types";
 
 export interface Stretch { id: string; date: string; km: number; liters: number; kml: number }
@@ -49,14 +49,3 @@ export const pricePerLiter = (e: CarEvent) => (e.milliliters ? (e.total_cents * 
 
 export const spentIn = (events: CarEvent[], month: Month) =>
   events.reduce((sum, e) => sum + (monthOf(e.date) === month ? e.total_cents : 0), 0);
-
-export const lastMonths = (events: CarEvent[], month: Month, count: number) =>
-  Array.from({ length: count }, (_, i) => addMonths(month, i - count + 1)).map((m) => ({ month: m, cents: spentIn(events, m) }));
-
-export function byCategory(events: CarEvent[], month: Month): { name: string; cents: number }[] {
-  const totals = new Map<string, number>();
-  for (const e of events) {
-    if (monthOf(e.date) === month && e.total_cents > 0) totals.set(e.category, (totals.get(e.category) ?? 0) + e.total_cents);
-  }
-  return [...totals].map(([name, cents]) => ({ name, cents })).sort((a, b) => b.cents - a.cents);
-}

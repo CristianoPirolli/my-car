@@ -14,6 +14,10 @@
   --warn-mark: #d99200;
   --danger: #b3261e;
   --good: #2f7d4f;
+  /* Séries dos gráficos, conferidas para daltonismo. */
+  --fuel: #2a78d6;
+  --service: #eb6834;
+  --other: #1baf7a;
   /* O painel é escuro nos dois temas, como no carro. */
   --dash: #171c23;
   --dash-text: #f1f3f6;
@@ -40,6 +44,9 @@
     --warn-mark: #e5ab35;
     --danger: #ff9b92;
     --good: #74c893;
+    --fuel: #3987e5;
+    --service: #d95926;
+    --other: #199e70;
     --dash: #1f2630;
   }
 }

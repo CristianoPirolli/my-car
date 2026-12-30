@@ -4,7 +4,8 @@ App para o iPhone que cuida do carro: avisa o que está vencendo, mede o consumo
 
 - **Início:** quilometragem, o que precisa de atenção, gasto do mês e onde o carro está estacionado.
 - **Cuidados:** óleo, pneus, correia, freios e o que você criar. Vence por km ou por tempo, o que chegar primeiro.
-- **Histórico:** abastecimentos, serviços e outros gastos, com foto da nota, consumo e custo por km.
+- **Histórico:** abastecimentos, serviços e outros gastos, com foto da nota.
+- **Painel:** consumo médio e total, custo por km, gasto com cada coisa e por mês, preço por posto e destaques.
 - **Viagens:** distância e trajeto pelo GPS, com o app aberto.
 - **Nossas Contas:** os gastos vão para o [app de finanças](https://github.com/CristianoPirolli/my-finance), só seus ou divididos.
 
@@ -13,7 +14,7 @@ App para o iPhone que cuida do carro: avisa o que está vencendo, mede o consumo
 ```
 frontend/              PWA em React e TypeScript
   src/app/             casca: abas, ajustes, sessão
-  src/modules/         account, garage, events, trips, notifications
+  src/modules/         account, garage, events, dashboard, trips, notifications
   src/shared/          dinheiro, datas, fila sem internet, peças de tela
 backend/
   supabase/migrations/ banco: só o que é do carro

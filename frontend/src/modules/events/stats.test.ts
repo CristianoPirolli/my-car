@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { average, byCategory, costPerKm, lastMonths, stretches } from "./stats";
+import { average, costPerKm, stretches } from "./stats";
 import type { CarEvent } from "./types";
 
 let n = 0;
@@ -33,10 +33,5 @@ describe("gastos", () => {
   it("custo por km ignora o que pagou os km anteriores", () => {
     expect(costPerKm([fuel("2027-01-01", 1000, 40), fuel("2027-01-20", 1400, 30)])).toBe(18000 / 400);
     expect(costPerKm([fuel("2027-01-01", 1000, 40)])).toBeNull();
-  });
-  it("separa por mês e categoria", () => {
-    const events = [fuel("2026-12-31", 1, 10), fuel("2027-01-01", 2, 10), fuel("2027-01-05", 3, 10, { category: "Multa", total_cents: 9000 })];
-    expect(lastMonths(events, "2027-01-01", 2).map((m) => m.cents)).toEqual([6000, 15000]);
-    expect(byCategory(events, "2027-01-01")).toEqual([{ name: "Multa", cents: 9000 }, { name: "Combustível", cents: 6000 }]);
   });
 });

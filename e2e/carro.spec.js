@@ -138,21 +138,33 @@ test("cuida do carro do cadastro à viagem", async ({ page, context }, info) => 
   await expect(page.getByText("Esperando para enviar")).toBeHidden();
   await fits(page);
   await shot(page, info, "10-historico");
-  await button(page, "Consumo").click();
-  await shot(page, info, "11-consumo");
-  await button(page, "Gastos").click();
+
+  // Painel
+  await tab(page, "Painel");
+  await expect(page.getByText("72 litros")).toBeVisible();
+  await expect(page.getByText("R$ 658,40").first()).toBeVisible();
+  await expect(page.getByText(/Combustível levou 67%/)).toBeVisible();
   await fits(page);
-  await shot(page, info, "12-gastos");
+  await shot(page, info, "11-painel");
+  const things = page.locator("summary").filter({ hasText: "Manutenção" });
+  await things.click();
+  await expect(page.locator("details[open]").getByText("Óleo do motor e filtro")).toBeVisible();
+  await things.scrollIntoViewIfNeeded();
+  await shot(page, info, "12-painel-gastos");
+  await button(page, "12 meses").click();
+  await page.locator(".months").evaluate((e) => e.closest("section").scrollIntoView());
+  await fits(page);
+  await shot(page, info, "12b-painel-meses");
+  await tab(page, "Histórico");
 
   // Editar e apagar
-  await button(page, "Registros").click();
   await page.getByRole("button", { name: /Lavagem/ }).click();
   await expect(sheet(page).getByLabel("Lançar no Nossas Contas")).toHaveValue("mine");
   await button(page, "Apagar").click();
   await sheet(page).getByRole("button", { name: "Apagar", exact: true }).click();
   await expect(page.getByRole("button", { name: /Lavagem/ })).toHaveCount(0);
 
-  await tab(page, "Ajustes");
+  await button(page, "Ajustes").click();
   await fits(page);
   await shot(page, info, "13-ajustes");
   await page.emulateMedia({ colorScheme: "dark" });

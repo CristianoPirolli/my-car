@@ -34,6 +34,6 @@ select cron.schedule('car-reminders', '7 11 * * *', 'select app.car_call_reminde
 
 1. Abra o endereço no **Safari**.
 2. Toque em **Compartilhar** e em **Adicionar à Tela de Início**.
-3. Abra pelo ícone, entre com a conta do Nossas Contas e vá em **Ajustes > Avisos > Ativar avisos**.
+3. Abra pelo ícone, entre com a conta do Nossas Contas e toque na engrenagem no topo e vá em **Avisos > Ativar avisos**.
 
 Avisos exigem iOS 16.4 ou mais novo.

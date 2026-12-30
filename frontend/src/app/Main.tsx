@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { DashboardScreen } from "@/modules/dashboard/DashboardScreen";
 import { useEvents } from "@/modules/events/api";
 import { EventSheet } from "@/modules/events/EventSheet";
 import { HistoryScreen } from "@/modules/events/HistoryScreen";
@@ -16,16 +17,16 @@ import { tripKm } from "@/shared/format";
 import { flush } from "@/shared/outbox";
 import { readLocal, writeLocal } from "@/shared/storage";
 import { LoadState } from "@/shared/ui";
-import { CogIcon, GaugeIcon, ListIcon, RouteIcon, WrenchIcon } from "@/shared/ui/icons";
+import { ChartIcon, CogIcon, GaugeIcon, ListIcon, RouteIcon, WrenchIcon } from "@/shared/ui/icons";
 import { SettingsScreen } from "./SettingsScreen";
 
-type Tab = "home" | "history" | "care" | "trips" | "settings";
+type Tab = "home" | "history" | "dashboard" | "care" | "trips" | "settings";
 const TABS = [
   { id: "home", label: "Início", Icon: GaugeIcon },
   { id: "history", label: "Histórico", Icon: ListIcon },
+  { id: "dashboard", label: "Painel", Icon: ChartIcon },
   { id: "care", label: "Cuidados", Icon: WrenchIcon },
   { id: "trips", label: "Viagens", Icon: RouteIcon },
-  { id: "settings", label: "Ajustes", Icon: CogIcon },
 ] as const;
 
 /** Carro aberto por um toque no aviso com o app fechado. */
@@ -57,6 +58,7 @@ function CarTabs({ car, home, tab, setTab }: { car: Car; home: Home; tab: Tab; s
       <main className="screen" key={tab}>
         {tab === "home" && <HomeScreen car={car} onAdd={(kind, taskId) => setAdding({ kind, taskId })} onCare={() => setTab("care")} />}
         {tab === "history" && <HistoryScreen car={car} onOpen={(event) => setAdding({ kind: event.kind, event })} />}
+        {tab === "dashboard" && <DashboardScreen car={car} />}
         {tab === "care" && <CareScreen car={car} onService={(taskId) => setAdding({ kind: "service", taskId })} />}
         {tab === "trips" && <TripsScreen car={car} />}
       </main>
@@ -102,7 +104,7 @@ export function Main({ userId }: { userId: string }) {
   const { cars } = home.data;
   const car = cars.find((c) => c.id === chosen) ?? cars[0];
   const late = car?.tasks.filter((t) => t.status === "late").length ?? 0;
-  const title = tab === "home" && car ? car.name : TABS.find((t) => t.id === tab)!.label;
+  const title = tab === "home" && car ? car.name : TABS.find((t) => t.id === tab)?.label ?? "Ajustes";
   return (
     <div className="shell">
       <header className="topbar">
@@ -112,6 +114,7 @@ export function Main({ userId }: { userId: string }) {
             {cars.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         )}
+        <button type="button" className="icon-btn" aria-label="Ajustes" aria-current={tab === "settings" ? "page" : undefined} onClick={() => setTab("settings")}><CogIcon /></button>
       </header>
       {tab === "settings" ? <main className="screen"><SettingsScreen home={home.data} onChoose={choose} /></main>
         : car ? <CarTabs key={car.id} car={car} home={home.data} tab={tab} setTab={setTab} />
