@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { costPerKm, average, spentIn, stretches } from "@/modules/events/stats";
 import { useEvents } from "@/modules/events/api";
+import { oilCheckDue } from "@/modules/events/oil";
 import type { Kind } from "@/modules/events/types";
 import { mapsUrl } from "@/modules/trips/api";
 import { currentPosition } from "@/modules/trips/recorder";
@@ -8,7 +9,7 @@ import { daysBetween, duration, kml, when } from "@/shared/format";
 import { money } from "@/shared/money";
 import { monthName, monthOf, today } from "@/shared/month";
 import { Field, Sheet, useAction } from "@/shared/ui";
-import { CoinIcon, FuelIcon, PinIcon, WrenchIcon } from "@/shared/ui/icons";
+import { CoinIcon, DropIcon, FuelIcon, PinIcon, WrenchIcon } from "@/shared/ui/icons";
 import { setParked } from "./api";
 import { TaskRow } from "./CareScreen";
 import { byUrgency } from "./tasks";
@@ -77,6 +78,8 @@ export function HomeScreen({ car, onAdd, onCare }: { car: Car; onAdd: (kind: Kin
   const urgent = ranked.filter((t) => t.status === "late" || t.status === "soon");
   const check = ranked.filter((t) => t.status === "unknown" && t.critical);
   const shown = [...urgent, ...check.slice(0, Math.max(0, 3 - urgent.length))].slice(0, 5);
+  const query = useEvents(car.id);
+  const oil = query.data ? oilCheckDue(query.data, today()) : null;
   const month = monthOf(today());
   const consumption = average(stretches(events).slice(-5));
   const perKm = costPerKm(events);
@@ -96,6 +99,12 @@ export function HomeScreen({ car, onAdd, onCare }: { car: Car; onAdd: (kind: Kin
           : <p className="muted">Nada vencido nem perto de vencer.</p>}
         <button type="button" className="btn plain" onClick={onCare}>Ver todos os cuidados</button>
       </section>
+      {oil && (
+        <section className="card">
+          <div><h2>Confira o nível do óleo</h2><p className="muted">{oil}</p></div>
+          <button type="button" className="btn soft" onClick={() => onAdd("oil")}><DropIcon />Registrar o nível</button>
+        </section>
+      )}
       <section className="card tiles">
         <div><span className="small muted">Gasto em {monthName(month)}</span><strong>{money(spentIn(events, month))}</strong></div>
         <div><span className="small muted">Consumo médio</span><strong>{consumption === null ? "–" : kml(consumption)}</strong></div>

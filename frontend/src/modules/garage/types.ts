@@ -11,6 +11,8 @@ export interface Task {
   due_date: string | null;
   critical: boolean;
   hint: string;
+  /** Ordem dos itens que nascem com o carro. O 1 é sempre a troca de óleo. */
+  position: number;
   last_km: number | null;
   last_date: string | null;
   next_km: number | null;
@@ -42,10 +44,13 @@ export interface Car {
   odometer: { km_now: number; read_km: number; read_date: string; km_per_day: number | null; estimated: boolean };
   tasks: Task[];
 }
+/** Cartão cadastrado no Nossas Contas. */
+export interface Card { id: string; name: string; due_day: number; closing_day: number | null }
 export interface Home {
   me: { id: string; name: string };
   push_key: string | null;
   groups: { id: string; name: string; people: number }[];
+  cards: Card[];
   cars: Car[];
 }
 export const FUEL_LABEL: Record<CarFuel, string> = {

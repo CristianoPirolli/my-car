@@ -1,19 +1,25 @@
--- Avisos: uma vez por situação, só para quem ligou.
+-- Avisos: uma vez por situação, só para quem ligou, e de novo se não chegou.
 reset role;
 select t.put('key', cron_key) from app.car_secrets;
-select t.eq('sem aparelho, nada é gasto', public.car_claim_reminders(t.get('key')), '[]'::jsonb);
+create function t.due(p_retry boolean) returns jsonb language sql as $$ select public.car_due_reminders(t.get('key'), p_retry) $$;
+select t.eq('sem aparelho, nada é separado', t.due(false), '[]'::jsonb);
 select t.as_user(t.id('cris'));
 select public.car_save_push('https://web.push.apple.com/x', 'p', 'a');
 select t.as_user(t.id('intruso'));
 select public.car_save_push('https://web.push.apple.com/y', 'p', 'a');
 reset role;
-select t.fails('chave errada', 'select public.car_claim_reminders(''x'')', '%Chave inválida%');
-select t.put('out', public.car_claim_reminders(t.get('key'))::text);
+select t.fails('chave errada', 'select public.car_due_reminders(''x'', false)', '%Chave inválida%');
+select t.fails('chave errada não confirma', format('select public.car_confirm_reminder(''x'', %L, ''[]'')', t.id('car')), '%Chave inválida%');
+select t.eq('sem pendência, não há o que repetir', t.due(true), '[]'::jsonb);
+select t.put('out', t.due(false)::text);
 select t.eq('um aviso, do carro do Cris', jsonb_array_length(t.get('out')::jsonb), 1);
 select t.eq('só no aparelho dele', t.get('out')::jsonb -> 0 -> 'subscriptions' -> 0 ->> 'endpoint', 'https://web.push.apple.com/x');
 select t.eq('vencidos primeiro', t.get('out')::jsonb -> 0 -> 'due' -> 0 ->> 'name', 'Óleo do motor e filtro');
-select t.eq('não repete', public.car_claim_reminders(t.get('key')), '[]'::jsonb);
+select t.eq('não chegou: tenta de novo', t.due(true), t.get('out')::jsonb);
+select public.car_confirm_reminder(t.get('key'), t.id('car'), t.get('out')::jsonb -> 0 -> 'due');
+select t.eq('chegou: não repete', t.due(true), '[]'::jsonb);
+select t.eq('nem na manhã seguinte', t.due(false), '[]'::jsonb);
 select t.eq('chaves: guarda a primeira', public.car_push_keys(t.get('key'), 'A', 'B') ->> 'public', 'A');
 select t.eq('e não troca depois', public.car_push_keys(t.get('key'), 'C', 'D') ->> 'public', 'A');
 select t.eq('sem a chave interna, nada', public.car_push_keys('x', 'C', 'D'), null::jsonb);
-select t.eq('agendado para as 8h07', (select schedule from cron.job), '7 11 * * *');
+select t.eq('agendado de manhã e nas repetições', (select string_agg(schedule, ' | ' order by jobname) from cron.job), '7 11 * * * | 7 13,15,18,21 * * *');

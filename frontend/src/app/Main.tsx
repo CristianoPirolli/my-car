@@ -59,10 +59,10 @@ function CarTabs({ car, home, tab, setTab }: { car: Car; home: Home; tab: Tab; s
         {tab === "home" && <HomeScreen car={car} onAdd={(kind, taskId) => setAdding({ kind, taskId })} onCare={() => setTab("care")} />}
         {tab === "history" && <HistoryScreen car={car} onOpen={(event) => setAdding({ kind: event.kind, event })} />}
         {tab === "dashboard" && <DashboardScreen car={car} />}
-        {tab === "care" && <CareScreen car={car} onService={(taskId) => setAdding({ kind: "service", taskId })} />}
+        {tab === "care" && <CareScreen car={car} onService={(taskId) => setAdding({ kind: "service", taskId })} onOil={() => setAdding({ kind: "oil" })} />}
         {tab === "trips" && <TripsScreen car={car} />}
       </main>
-      {adding && <EventSheet car={car} groups={home.groups} events={events} {...adding} onClose={() => setAdding(null)} />}
+      {adding && <EventSheet car={car} groups={home.groups} cards={home.cards} events={events} {...adding} onClose={() => setAdding(null)} />}
     </>
   );
 }

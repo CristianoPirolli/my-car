@@ -10,7 +10,7 @@ export type Group = "fuel" | "service" | "other";
 export const GROUPS: { id: Group; label: string }[] = [
   { id: "fuel", label: "Combustível" }, { id: "service", label: "Manutenção" }, { id: "other", label: "Outros gastos" },
 ];
-export const groupOf = (kind: Kind): Group => (kind === "fuel" || kind === "service" ? kind : "other");
+export const groupOf = (kind: Kind): Group => (kind === "oil" ? "service" : kind === "fuel" || kind === "service" ? kind : "other");
 
 /** Primeiro dia do período. Meses de calendário, contando o atual. */
 export function periodStart(period: Period, events: CarEvent[], now: string): string {
@@ -66,7 +66,7 @@ export function slices(events: CarEvent[], car: Pick<Car, "tasks">): Slice[] {
     for (const e of events) {
       if (groupOf(e.kind) !== id || e.total_cents === 0) continue;
       const names = e.tasks.map((t) => car.tasks.find((x) => x.id === t)?.name).filter(Boolean).sort();
-      const name = id === "service" ? names.join(" + ") || e.note || "Outros serviços" : id === "fuel" ? e.place || "Posto não informado" : e.category;
+      const name = e.kind === "oil" ? e.category : id === "service" ? names.join(" + ") || e.note || "Outros serviços" : id === "fuel" ? e.place || "Posto não informado" : e.category;
       const item = items.get(name) ?? { cents: 0, count: 0 };
       items.set(name, { cents: item.cents + e.total_cents, count: item.count + 1 });
     }

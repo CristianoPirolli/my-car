@@ -1,6 +1,8 @@
 // Parte pura dos avisos: texto e checagem do destino.
 
 export interface Due {
+  id?: string;
+  mark?: string;
   name: string;
   status: "late" | "soon";
   km_left: number | null;
@@ -23,6 +25,26 @@ export function isPushService(endpoint: string): boolean {
         url.hostname.endsWith(".notify.windows.com"));
   } catch {
     return false;
+  }
+}
+
+/**
+ * Tenta de novo quando o serviço está fora do ar ou ocupado. Recusa definitiva
+ * (aparelho que saiu, chave errada) volta na hora.
+ */
+export async function withRetry(
+  send: () => Promise<Response>,
+  wait = (ms: number) => new Promise((done) => setTimeout(done, ms)),
+): Promise<Response> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await send();
+      if (attempt === 3 || (response.status !== 429 && response.status < 500)) return response;
+      await response.body?.cancel();
+    } catch (error) {
+      if (attempt === 3) throw error;
+    }
+    await wait(attempt * 2000);
   }
 }
 

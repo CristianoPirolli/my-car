@@ -3,7 +3,7 @@
 App para o iPhone que cuida do carro: avisa o que está vencendo, mede o consumo e soma os gastos. É um PWA: abre no Safari, vai para a Tela de Início e funciona sem App Store.
 
 - **Início:** quilometragem, o que precisa de atenção, gasto do mês e onde o carro está estacionado.
-- **Cuidados:** óleo, pneus, correia, freios e o que você criar. Vence por km ou por tempo, o que chegar primeiro.
+- **Cuidados:** nível do óleo e consumo do motor; óleo, pneus, correia, freios e o que você criar. Vence por km ou por tempo, o que chegar primeiro.
 - **Histórico:** abastecimentos, serviços e outros gastos, com foto da nota.
 - **Painel:** consumo médio e total, custo por km, gasto com cada coisa e por mês, preço por posto e destaques.
 - **Viagens:** distância e trajeto pelo GPS, com o app aberto.

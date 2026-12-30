@@ -42,7 +42,7 @@ export function SettingsScreen({ home, onChoose }: { home: Home; onChoose: (id: 
       <section className="card">
         <h2>Nossas Contas</h2>
         <p className="muted">
-          Os gastos pagos fora do cartão de crédito podem ir para lá, só seus ou divididos em partes iguais.
+          Os gastos do carro podem ir para lá: no Pix, débito ou dinheiro, só seus ou divididos; no crédito, dentro da fatura do cartão.
           {home.groups.length > 0 ? ` Seus grupos: ${home.groups.map((g) => g.name).join(", ")}.` : " Para dividir o carro ou os gastos com alguém, crie um grupo lá."}
         </p>
         <a className="btn soft" href={FINANCE_APP} target="_blank" rel="noreferrer">Abrir o Nossas Contas</a>

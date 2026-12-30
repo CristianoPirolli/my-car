@@ -12,7 +12,8 @@ Cuidar de um carro (o primeiro é um Corsa Wind 1996 com cerca de 248 mil km) se
 - **Vencimento.** Por km ou por tempo, o que chegar primeiro. "Perto de vencer" é 10% do prazo em km (entre 200 e 1.000 km), 15 dias, ou 30 dias em documentos.
 - **Sem histórico, o app não inventa.** Um item sem registro aparece como "Sem registro da última vez". Os críticos aparecem primeiro.
 - **Consumo.** Só de tanque cheio a tanque cheio. Um abastecimento esquecido quebra a sequência.
-- **Nossas Contas.** Gasto em Pix, débito ou dinheiro pode virar gasto avulso, já pago, em Transporte. No crédito não vai, porque já está na fatura. Apagar o registro apaga o gasto.
+- **Nossas Contas.** Gasto em Pix, débito ou dinheiro pode virar gasto avulso, já pago, em Transporte. No crédito, vira compra na fatura do cartão escolhido, com parcelas. Apagar o registro apaga o gasto ou a compra.
+- **Óleo.** Não há limite único de consumo: o manual manda. O app usa como referência geral 1 litro a cada 5.000 km (tranquilo) e 1 litro a cada 1.000 km (procurar mecânico).
 - **Quem vê.** O carro é só do dono ou de um grupo do Nossas Contas. No grupo, todos registram, e cada um só edita o que registrou.
 
 ## Prazos de partida

@@ -17,7 +17,7 @@ Pausar ou apagar o projeto do Supabase derruba os dois apps. No plano gratuito e
 
 ## Avisos
 
-Rodam todo dia às 8h07. Para chamar na hora e ver o resultado, no SQL Editor:
+Rodam todo dia às 8h07 e, se o envio falhar, tentam de novo ao longo do dia. Para chamar na hora e ver o resultado, no SQL Editor:
 
 ```sql
 select app.car_call_reminders();

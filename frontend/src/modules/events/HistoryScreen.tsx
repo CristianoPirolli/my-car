@@ -4,17 +4,19 @@ import { money } from "@/shared/money";
 import { monthOf, monthTitle, shortDate } from "@/shared/month";
 import { discard, useOutbox } from "@/shared/outbox";
 import { LoadState } from "@/shared/ui";
-import { CoinIcon, FuelIcon, GaugeIcon, WrenchIcon } from "@/shared/ui/icons";
+import { CoinIcon, DropIcon, FuelIcon, GaugeIcon, WrenchIcon } from "@/shared/ui/icons";
 import { useEvents } from "./api";
+import { describeCheck } from "./oil";
 import { spentIn, stretches } from "./stats";
 import type { CarEvent, Kind } from "./types";
 
-const ICON: Record<Kind, () => React.JSX.Element> = { fuel: FuelIcon, service: WrenchIcon, expense: CoinIcon, km: GaugeIcon };
+const ICON: Record<Kind, () => React.JSX.Element> = { fuel: FuelIcon, service: WrenchIcon, expense: CoinIcon, km: GaugeIcon, oil: DropIcon };
 
 function title(event: CarEvent, car: Car): string {
   if (event.kind === "fuel") return event.place || "Abastecimento";
   if (event.kind === "expense") return event.category;
   if (event.kind === "km") return "Leitura do hodômetro";
+  if (event.kind === "oil") return `Óleo ${describeCheck(event)}`;
   const names = event.tasks.map((id) => car.tasks.find((t) => t.id === id)?.name).filter(Boolean);
   return names.join(", ") || event.note || "Serviço";
 }

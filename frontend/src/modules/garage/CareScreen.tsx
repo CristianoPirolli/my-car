@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { OilCard } from "@/modules/events/OilCard";
 import { byUrgency, describe } from "./tasks";
 import { TaskForm, TaskSheet } from "./TaskSheet";
 import type { Car, Task } from "./types";
@@ -17,7 +18,7 @@ export function TaskRow({ task, onClick }: { task: Task; onClick: () => void }) 
   );
 }
 
-export function CareScreen({ car, onService }: { car: Car; onService: (taskId: string) => void }) {
+export function CareScreen({ car, onService, onOil }: { car: Car; onService: (taskId: string) => void; onOil: () => void }) {
   const [open, setOpen] = useState<string | "new" | null>(null);
   const task = car.tasks.find((t) => t.id === open);
   const care = car.tasks.filter((t) => t.kind === "maintenance").sort(byUrgency);
@@ -27,6 +28,7 @@ export function CareScreen({ car, onService }: { car: Car; onService: (taskId: s
   const list = (items: Task[]) => <ul className="lines">{items.map((t) => <TaskRow key={t.id} task={t} onClick={() => setOpen(t.id)} />)}</ul>;
   return (
     <div className="page">
+      <OilCard car={car} onCheck={onOil} />
       {known.length > 0 && <section className="card"><h2>Acompanhando</h2>{list(known)}</section>}
       {unknown.length > 0 && (
         <section className="card">

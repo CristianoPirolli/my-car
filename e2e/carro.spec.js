@@ -38,6 +38,18 @@ test("cuida do carro do cadastro à viagem", async ({ page, context }, info) => 
   await expect(page.getByText("Correia dentada e tensor")).toBeVisible();
   await shot(page, info, "02-inicio-novo");
 
+  // Cartão cadastrado no Nossas Contas: vence dia 7, fecha dia 25
+  await page.evaluate(async () => {
+    const { access_token: token, user } = JSON.parse(localStorage.getItem("meu-carro-sessao"));
+    const month = new Date().toISOString().slice(0, 8) + "01";
+    const reply = await fetch("http://localhost:5490/rest/v1/rpc/save_card", {
+      method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ p_card: { name: "Roxinho", due_day: 7, closing_day: 25, owner_id: user.id, recurring: true, category: "Cartão" }, p_month: month }),
+    });
+    if (!reply.ok) throw new Error(await reply.text());
+  });
+  await page.reload();
+
   // Dois tanques cheios dão o consumo
   const fuel = async ({ km, total, liters, days, place }) => {
     await button(page, "Abastecer").click();
@@ -73,7 +85,9 @@ test("cuida do carro do cadastro à viagem", async ({ page, context }, info) => 
   await sheet(page).getByLabel("Hodômetro").fill("248250");
   await sheet(page).getByLabel(/^Valor/).fill("18000");
   await sheet(page).getByRole("button", { name: "Crédito" }).click();
-  await expect(sheet(page).getByText("já entra na fatura")).toBeVisible();
+  await expect(sheet(page).getByLabel("Cartão")).toContainText("Roxinho");
+  await sheet(page).getByLabel("Parcelas").selectOption("3");
+  await expect(sheet(page).getByText(/A 1ª parcela entra na fatura que vence em/)).toBeVisible();
   await sheet(page).locator("input[type=file]").setInputFiles("../frontend/public/icon-512.png");
   await expect(sheet(page).getByAltText("Foto da nota")).toBeVisible();
   await fits(page);
@@ -90,6 +104,18 @@ test("cuida do carro do cadastro à viagem", async ({ page, context }, info) => 
   await expect(page.getByRole("button", { name: /Licenciamento/ })).toContainText("Em 12 dias");
   await fits(page);
   await shot(page, info, "06-cuidados");
+
+  // Nível do óleo
+  await button(page, "Registrar o nível").click();
+  await sheet(page).getByLabel("Hodômetro").fill("248260");
+  await button(page, "Abaixo do mínimo").click();
+  await expect(sheet(page).getByText("Complete antes de rodar")).toBeVisible();
+  await sheet(page).getByLabel("Quanto completou").fill("500");
+  await expect(sheet(page).getByText("Ficou na marca de máximo")).toBeVisible();
+  await fits(page);
+  await shot(page, info, "06b-oleo");
+  await save(page);
+  await expect(page.getByText(/abaixo do mínimo, completou 500 ml/)).toBeVisible();
 
   // Viagem com GPS
   await context.grantPermissions(["geolocation"]);
@@ -157,6 +183,21 @@ test("cuida do carro do cadastro à viagem", async ({ page, context }, info) => 
   await expect(page.locator(".months button").last()).toHaveAttribute("aria-pressed", "true");
   await shot(page, info, "12b-painel-meses");
   await tab(page, "Histórico");
+
+  // A compra parcelada está na fatura e volta igual ao abrir
+  await page.getByRole("button", { name: /^Óleo do motor e filtro/ }).click();
+  await expect(sheet(page).getByLabel("Parcelas")).toHaveValue("3");
+  await shot(page, info, "10b-cartao");
+  await save(page);
+  const items = await page.evaluate(async () => {
+    const { access_token: token } = JSON.parse(localStorage.getItem("meu-carro-sessao"));
+    const reply = await fetch("http://localhost:5490/rest/v1/rpc/months_overview", {
+      method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ p_group: null, p_from: new Date().toISOString().slice(0, 8) + "01", p_count: 6 }),
+    });
+    return (await reply.json()).flatMap((m) => m.entries).filter((e) => e.kind === "card").flatMap((e) => e.items).map((i) => [i.name, i.cents, i.number]);
+  });
+  expect(items).toEqual([1, 2, 3].map((n) => ["Corsa: manutenção", 6000, n]));
 
   // Editar e apagar
   await page.getByRole("button", { name: /Lavagem/ }).click();

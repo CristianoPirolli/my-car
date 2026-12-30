@@ -31,7 +31,7 @@ select t.fails('nem envia foto', format('insert into storage.objects (bucket_id,
 select t.fails('pasta estranha é recusada', 'insert into storage.objects (bucket_id, name) values (''car-receipts'', ''x/b.jpg'')', '%row-level security%');
 select t.fails('nem lê tabela', 'select * from public.cars', '%permission denied%');
 select t.fails('nem as chaves', 'select * from app.car_secrets', '%permission denied%');
-select t.fails('nem pede os avisos', 'select public.car_claim_reminders(''x'')', '%permission denied%');
+select t.fails('nem pede os avisos', 'select public.car_due_reminders(''x'', false)', '%permission denied%');
 
 -- O dono sai do grupo: o carro vai junto.
 select t.as_user(t.id('cris'));
@@ -43,6 +43,6 @@ reset role;
 select t.eq('RLS ligado em todas as tabelas',
   (select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity), 0::bigint);
 select t.eq('ninguém escreve direto', (select count(*) from information_schema.role_table_grants
-  where table_schema = 'public' and table_name like 'car%' and grantee in ('anon', 'authenticated')), 0::bigint);
+  where table_schema = 'public' and (table_name = 'cars' or table_name like 'car\_%') and grantee in ('anon', 'authenticated')), 0::bigint);
 select t.eq('quem não entrou não chama nada', (select count(*) from pg_proc
   where pronamespace in ('public'::regnamespace, 'app'::regnamespace) and has_function_privilege('anon', oid, 'execute')), 0::bigint);

@@ -209,3 +209,4 @@ u.dash-key { width: 18px; height: 0; border-radius: 0; border-top: 2px dashed va
   dialog.sheet[open] { animation: rise .22s ease-out; }
   @keyframes rise { from { transform: translateY(24px); opacity: 0; } }
 }
+.oil-rate { font-size: 20px; font-weight: 700; }

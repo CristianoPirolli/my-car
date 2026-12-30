@@ -1,7 +1,9 @@
 import type { Fuel } from "@/modules/garage/types";
 
-export type Kind = "fuel" | "service" | "expense" | "km";
-export type Finance = { mode: "none" } | { mode: "mine" } | { mode: "group"; group_id: string };
+export type Kind = "fuel" | "service" | "expense" | "km" | "oil";
+export type Finance = { mode: "none" } | { mode: "mine" } | { mode: "group"; group_id: string }
+  | { mode: "card"; card: string; installments: number; first_month: string };
+export type OilLevel = "max" | "mid" | "min" | "below";
 export interface CarEvent {
   id: string;
   kind: Kind;
@@ -19,6 +21,10 @@ export interface CarEvent {
   missed: boolean;
   payment: "cash" | "card";
   photo_path: string | null;
+  oil_level?: OilLevel | null;
+  oil_added_ml?: number | null;
+  /** Terminou na marca de máximo. */
+  oil_full?: boolean | null;
   mine: boolean;
   author: string | null;
   tasks: string[];

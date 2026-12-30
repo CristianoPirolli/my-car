@@ -22,10 +22,15 @@ Vercel       ──► entrega os arquivos do app
 
 **Avisos sem segredo para cadastrar.** Na primeira execução, `car-reminders` cria o par de chaves e guarda em `app.car_secrets`, que a API não expõe. O mesmo lugar guarda a chave que só o agendador conhece. Os aparelhos ficam separados dos do Nossas Contas, senão um app receberia os avisos do outro.
 
-**Cada aviso sai uma vez.** `car_tasks.notified` guarda a última situação avisada. Vencido volta a avisar uma vez por mês.
+**Só conta como avisado o que chegou.** `car_due_reminders` separa os avisos e deixa o carro em `app.car_reminder_pending`. A função tenta até 3 vezes e, quando ao menos um aparelho recebe, chama `car_confirm_reminder`, que grava a situação em `car_tasks.notified`. Sem confirmação, o agendador repete às 10h07, 12h07, 15h07 e 18h07, e de novo na manhã seguinte. Vencido volta a avisar uma vez por mês.
+
+**Crédito vira compra na fatura.** `app.car_sync_purchase` usa as funções de cartão do Nossas Contas. A fatura da 1ª parcela é calculada no app (`events/cards.ts`), com a mesma regra de lá: se uma mudar, mude a outra.
+
+**Consumo de óleo.** Medido entre duas vezes com o nível no máximo, e recomeça a cada troca (`events/oil.ts`). A troca é reconhecida pela tarefa de posição 1, criada com o carro.
 
 ## Limites conhecidos
 
 - Quem administra o projeto no Supabase consegue ler os dados, inclusive trajetos e vaga.
-- Se o envio de um aviso falhar, ele não é repetido até a situação mudar ou virar o mês.
+- Com dois aparelhos, se só um receber o aviso, o outro não recebe de novo.
+- Dividir uma compra do cartão se faz no Nossas Contas. Editar o registro aqui mantém a divisão.
 - Apagar um carro não apaga as fotos do Storage.

@@ -4,7 +4,7 @@ import { byUrgency, describe as text } from "./tasks";
 import type { Task } from "./types";
 
 const task = (more: Partial<Task>): Task => ({
-  id: "1", kind: "maintenance", name: "Óleo", every_km: 5000, every_months: 6, due_date: null, critical: false, hint: "", last_km: null,
+  id: "1", kind: "maintenance", name: "Óleo", every_km: 5000, every_months: 6, due_date: null, critical: false, hint: "", position: 1, last_km: null,
   last_date: null, next_km: null, next_date: null, km_left: null, days_left: null, expected_days: null, progress: null, status: "ok", ...more,
 });
 
